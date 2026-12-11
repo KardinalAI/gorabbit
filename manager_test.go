@@ -3,6 +3,7 @@ package gorabbit_test
 import (
 	"context"
 	"log"
+	"net"
 	"strconv"
 	"strings"
 	"testing"
@@ -132,11 +133,9 @@ func (suite *ManagerTestSuite) TestNewManager() {
 
 		require.Error(t, err)
 
-		hasDialPrefix := strings.HasPrefix(err.Error(), "dial tcp: lookup incorrect_host on")
-		assert.True(t, hasDialPrefix)
-
-		hasDialSuffix := strings.HasSuffix(err.Error(), "server misbehaving")
-		assert.True(t, hasDialSuffix)
+		var dnsErr *net.DNSError
+		require.ErrorAs(t, err, &dnsErr)
+		assert.Equal(t, "incorrect_host", dnsErr.Name)
 
 		assert.NotNil(t, manager)
 
